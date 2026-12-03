@@ -608,7 +608,10 @@
   html.rm #warp, html.fx-off #warp { display: none; }
 
   @media (max-width: 640px) {
-    .fx-toggle { left: 12px; bottom: 70px; padding: 8px 11px; font-size: 11px; }
+    /* 手机端底部同时有「导航胶囊 + 反馈 + 特效开关」三组悬浮元素，
+       挤在同一水平线上、还压着页脚。特效开关在触摸端意义最小
+       （系统「减少动态效果」已经会自动生效），先收起来降噪。 */
+    .fx-toggle { display: none; }
   }
 
   /* ============================================================
@@ -1715,6 +1718,13 @@
         2) 卡片下方「返回首页」的居中
      ============================================================ */
   .chat-card { height: min(70vh, 720px); }
+  /* 独立页没有首屏 hero，卡片会直接贴到视口顶端，被顶部悬浮导航压住
+     （「AI 在线」标签正好被盖掉）。给 main 留出导航高度。 */
+  .content main { padding-top: 88px; }
+  @media (max-width: 640px) {
+    /* 手机端导航移到了底部，顶部只留一点呼吸空间 */
+    .content main { padding-top: 10px; }
+  }
   .chat-back { display: flex; justify-content: center; margin-top: var(--sp-gap); }
   .chat-back .btn { text-decoration: none; }
   @media (max-width: 640px) {
@@ -1729,12 +1739,16 @@
            ③ 手机卡片用动态高度，把空间还给对话  ④ 底部悬浮按钮避让输入框
      ============================================================ */
   @media (max-width: 640px) {
-    /* 卡片高度跟着可用视口走，输入法弹起也不至于把输入框顶没 */
-    .chat-card { height: min(72dvh, 640px); min-height: 480px; }
+    /* 卡片高度：用 dvh（动态视口高度，含地址栏折叠）尽量一屏装下，
+       留出上方间隙 + 底部导航胶囊 + 页脚的位置 */
+    .chat-card { height: min(calc(100dvh - 200px), 720px); min-height: 420px; }
     /* 快捷问题：单行横向滑动，不再堆叠 */
     .chat-quick {
       flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
       padding: 8px 12px; gap: 8px; scrollbar-width: none;
+      /* 右缘渐隐，暗示「还能往左滑」；没有这一层时第三个按钮是硬切一半，像被裁坏 */
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
     }
     .chat-quick::-webkit-scrollbar { display: none; }
     .chat-quick .chip { flex: 0 0 auto; white-space: nowrap; min-height: 38px; padding: 6px 13px; font-size: 12px; }
@@ -1746,10 +1760,53 @@
     }
     .chat-input input::placeholder { color: rgba(190, 220, 228, 0.75); }
     .chat-input button { padding: 0 18px; min-height: 44px; }
+    /* 禁用态原来叠加了 grayscale + 0.45 透明度，看起来像「按钮坏了」；
+       改成低饱和但依然读得清的形态 */
+    .chat-input button:disabled {
+      filter: none; opacity: 1;
+      background: rgba(0, 240, 255, 0.16);
+      color: rgba(200, 232, 240, 0.62);
+    }
     /* 对话区多留点空间 */
-    .chat-body { padding: 14px 12px; }
-    /* 底部悬浮按钮往上挪，别压住输入区 */
-    .chat-back { margin-bottom: 76px; }
+    .chat-body { padding: 14px 12px; gap: 10px; }
+    .msg { max-width: 88%; }
+
+    /* —— 头部压缩 ——
+       原来 390px 宽下：「数字分身 · Mario Evelyn」被挤成 3 行，
+       状态标签被压成一个圆球，头部吃掉约 175px（占屏幕 1/5）。
+       现在藏掉前缀、标题单行省略、标签收小，头部约 76px。 */
+    .chat-head { padding: 11px 13px; gap: 9px; }
+    .chat-avatar { width: 38px; height: 38px; font-size: 17px; }
+    .chat-prefix { display: none; }
+    .chat-head-title h3 {
+      font-size: 15px; line-height: 1.2;
+      flex-wrap: nowrap; white-space: nowrap; overflow: hidden;
+    }
+    .chat-head-title h3 .ai-tag {
+      flex: 0 0 auto; font-size: 9px; padding: 1px 6px; letter-spacing: 0;
+      max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .chat-head-title p {
+      margin-top: 2px; font-size: 10.5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    /* 状态圆点与「AI 在线」标签重复，手机上省掉，把宽度让给标题 */
+    .chat-head .dot { display: none; }
+    /* 图标按钮保持 44px 触达区，但视觉收小 */
+    .chat-head .icon-btn { width: 38px; height: 38px; }
+
+    /* 手机上不必再放「返回首页」大按钮：底部导航胶囊已经有入口，
+       这一整行在大屏上是过渡，在小屏上只是多占 100px 空白 */
+    .chat-back { display: none; }
+
+    /* 页脚：原字号 + 1.4px 字距在 390px 下会横向溢出被裁；
+       底部再留 84px 给固定导航胶囊 */
+    .foot {
+      font-size: 10px; letter-spacing: 0.8px; line-height: 1.7;
+      padding: 16px 14px 84px; white-space: normal;
+    }
+    /* 手机上省掉中间那段英文徽标，一行放得下，不再被右边裁掉 */
+    .foot-mid { display: none; }
   }
 </style>
 <script>
@@ -1832,7 +1889,7 @@
         <div class="chat-head">
           <div class="chat-avatar">🧠</div>
           <div class="chat-head-title">
-            <h3>数字分身 · Mario Evelyn <span class="ai-tag off" id="aiTag">连接中…</span></h3>
+            <h3><span class="chat-prefix">数字分身 · </span>Mario Evelyn <span class="ai-tag off" id="aiTag">连接中…</span></h3>
             <p>脑机接口大一 · 真实语言模型驱动 · 自由提问</p>
           </div>
           <div class="dot"></div>
@@ -1852,7 +1909,7 @@
   </main>
 
   <footer class="foot">
-    <b>MARIO EVELYN</b> · MIND-CHIP × COLLEGE-FRESH · 数字分身个人主页 <b>v4</b>
+    <b>MARIO EVELYN</b><span class="foot-mid"> · MIND-CHIP × COLLEGE-FRESH</span> · 数字分身个人主页 <b>v4</b>
   </footer>
 </div>
 
@@ -2312,6 +2369,18 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+/* ================================================================
+   ★ 2026-12-03 健壮性修复：3D 背景初始化整体包进 try/catch
+   —— 为什么必须修：部分环境（老安卓机、浏览器关掉硬件加速、远程桌面、
+      隐私模式、微信内置浏览器的省电模式）无法创建 WebGL 上下文，
+      new THREE.WebGLRenderer() 会直接抛错。
+      而这个 module 里「3D 背景」和「聊天功能」是同一段顶层代码，
+      一抛错后面的聊天逻辑（快捷问题、欢迎语、健康检查）就全部不执行，
+      页面表现成：头部停在「连接中…」+ 对话区永远空白 —— 看起来像坏了。
+      修复后：3D 失败只降级为静态背景，内容与数字分身照常可用。
+   ================================================================ */
+try {
 
 /* ================================================================
    ★ 减弱模式：3D 背景只画一张「静态帧」，不再逐帧重绘
@@ -3461,6 +3530,17 @@ requestAnimationFrame(() => {
 animate();
 
 window.addEventListener('resize', () => { applyResponsiveScene(false); kick(2); });
+
+} catch (err) {
+  /* 3D 背景初始化失败 → 静默降级：藏掉画布、收掉加载层，其余功能继续 */
+  console.warn('[3D] 背景初始化失败，已降级为静态背景：', err && err.message);
+  try {
+    const cv = document.getElementById('neural-canvas');
+    if (cv) cv.style.display = 'none';
+    document.documentElement.classList.add('no-3d');
+    if (typeof window.__loaderReady === 'function') window.__loaderReady();
+  } catch (e) { /* 降级本身不允许再抛错 */ }
+}
 
 
 /* ================================================================

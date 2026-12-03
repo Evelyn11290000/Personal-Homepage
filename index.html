@@ -608,7 +608,10 @@
   html.rm #warp, html.fx-off #warp { display: none; }
 
   @media (max-width: 640px) {
-    .fx-toggle { left: 12px; bottom: 70px; padding: 8px 11px; font-size: 11px; }
+    /* 手机底部已有「导航胶囊 + 反馈按钮」，再放一个特效开关就是三组悬浮元素
+       挤在同一水平线、还压着正文。触摸端系统「减少动态效果」会自动生效，
+       这个开关意义最小，收起来降噪。 */
+    .fx-toggle { display: none; }
   }
 
   /* ============================================================
@@ -1134,8 +1137,10 @@
 
   /* 页脚 */
   .foot { text-align: center; padding: 34px 20px 60px; font-size: var(--fs-cap); color: var(--txt-faint); letter-spacing: 1.4px; position: relative; z-index: 2; }
-  .foot b { color: var(--txt-dim); font-weight: 500; }
+  /* 不让一个词组在换行处被拆开（「项目与作品」→「项目与作 / 品」） */
+  .nb { white-space: nowrap; }
 
+  .foot b { color: var(--txt-dim); font-weight: 500; }
   /* 滚动入场 */
   .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.85s var(--ease), transform 0.85s var(--ease); }
   .reveal.in { opacity: 1; transform: none; }
@@ -1230,20 +1235,51 @@
     /* 手机上左侧 HUD（196px）+ 6 个圆点在 375px 内放不下，导航移到底部居中 */
     .site-nav { top: auto; bottom: 14px; left: 50%; right: auto; transform: translateX(-50%); padding: 5px 6px; }
     .nav-item { padding: 7px 9px; }
-    .hero { padding: 132px 18px 92px; }
+    /* HUD 收成一个小标签后，原来为整块面板预留的 132px 顶部留白就空出来了 */
+    .hero { padding: 104px 18px 92px; }
+    /* 中文在窄屏上按字断行，容易把「作品」拆成「作 / 品」；
+       pretty 让浏览器优先在标点/词边界断行（不支持的浏览器忽略，无副作用） */
+    .hero-fact, .tagline { text-wrap: pretty; }
+    /* 首屏 4 个入口按钮：原来宽度各不相同（两大 / 一中 / 一更小），
+       在窄屏上像随手摆放。改成 2×2 等宽网格，主次仍靠底色区分。 */
+    .hero-cta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 26px;
+    }
+    .hero-cta .btn {
+      justify-content: center; padding: 12px 10px;
+      font-size: var(--fs-cap); white-space: nowrap;
+    }
+    /* 文字链样式在等宽网格里会显得「空一格」，补一层轻描边让它成为一个按钮 */
+    .hero-cta .btn-link {
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      background: rgba(0, 240, 255, 0.07);
+      border-radius: var(--r-pill);
+      text-decoration: none;
+    }
     .avatar-wrap, .avatar { width: 106px; height: 106px; }
     .about-grid, .interest-grid { grid-template-columns: 1fr; }
     .works-grid { grid-template-columns: 1fr; }
     /* 不再在此覆写 .card 的 padding：媒体查询位于 .chat-card 之后，
        同权重会盖掉聊天区自身的 padding:0。改用上面的 --sp-card token。 */
     .chat-card { height: 74vh; min-height: 480px; }
-    .hud-left { top: 10px; left: 10px; width: min(196px, calc(100vw - 20px)); padding: 9px 10px; border-radius: var(--r-panel); }
+    .hud-left {
+      /* 手机上原来的 HUD 是 196px 宽的一整块面板，正好压在头像上，
+         还会盖住「Manual Override」按钮 —— 首屏最显眼的位置被装饰信息占掉。
+         这里只留标题那一行，当一个小标签用；数值行与按钮在触摸端隐藏
+         （点空白处触发脉冲本来就能用）。 */
+      top: 10px; left: 10px; width: auto; max-width: calc(100vw - 100px);
+      padding: 7px 10px; border-radius: var(--r-pill); opacity: 0.72;
+    }
+    .hud-left .hud-row,
+    .hud-left .btn-trigger { display: none; }
+    .hud-left .hud-header { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
     .hud-right { display: none; }
     .hud-title { font-size: 9px; letter-spacing: 1.4px; }
     .hud-sub { font-size: 6.5px; letter-spacing: 0.7px; }
     .hud-row { font-size: 7.5px; gap: 10px; margin-bottom: 4px; letter-spacing: 0.5px; }
     .btn-trigger { margin-top: 7px; padding: 6px 8px; font-size: 7px; letter-spacing: 1.1px; }
-    .hero-hint { font-size: 8px; letter-spacing: 1.2px; bottom: 74px; }
+    /* 手机上没有「点击空白处」这回事，这行提示只会被底部导航压住 */
+    .hero-hint { display: none; }
   }
   /* ================================================================
      滚动联动动效（上滑 / 淡出 / 溶解）
@@ -1707,7 +1743,7 @@
       </div>
       <h1 class="name">Mario Evelyn</h1>
       <div class="badge">🧠 脑机接口方向大一本科生 · 开荒中 <span>· 数字分身在线</span></div>
-      <p class="hero-fact">天津大学-香港理工大学深圳未来技术学院 · 脑机接口与人机交互方向本科生。<br />这里记录我从零探索的过程：成长日志、项目与作品、日常影像。</p>
+      <p class="hero-fact">天津大学-香港理工大学深圳未来技术学院 · 脑机接口与人机交互方向本科生。<br />这里记录我从零探索的过程：成长日志、<span class="nb">项目与作品</span>、日常影像。</p>
       <p class="tagline">一边琢磨怎么让机器读懂人脑，一边发愁我的脑子读不懂课本。</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="log.html">📓 阅读成长日志</a>
@@ -2603,6 +2639,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+/* ================================================================
+   ★ 2026-12-03 健壮性修复：3D 背景初始化整体包进 try/catch
+   —— 部分环境（老安卓、浏览器关闭硬件加速、远程桌面、隐私模式）
+      无法创建 WebGL 上下文，new THREE.WebGLRenderer() 会直接抛错。
+      3D 背景与内容交互（弹层、作品墙、反馈表单）同属这一段顶层代码，
+      一抛错后面全部不执行，页面会像「按钮都点不动」。
+      修复后：3D 失败只降级为静态背景，内容与交互照常可用。
+   ================================================================ */
+try {
 
 /* ================================================================
    ★ 减弱模式：3D 背景只画一张「静态帧」，不再逐帧重绘
@@ -4096,6 +4142,17 @@ requestAnimationFrame(() => {
 animate();
 
 window.addEventListener('resize', () => { applyResponsiveScene(false); kick(2); });
+
+} catch (err) {
+  /* 3D 背景初始化失败 → 静默降级：藏掉画布、收掉加载层，其余交互继续 */
+  console.warn('[3D] 背景初始化失败，已降级为静态背景：', err && err.message);
+  try {
+    const cv = document.getElementById('neural-canvas');
+    if (cv) cv.style.display = 'none';
+    document.documentElement.classList.add('no-3d');
+    if (typeof window.__loaderReady === 'function') window.__loaderReady();
+  } catch (e) { /* 降级本身不允许再抛错 */ }
+}
 
 
 /* ================================================================

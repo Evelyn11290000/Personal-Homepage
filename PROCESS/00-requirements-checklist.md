@@ -17,15 +17,15 @@
 | R1 | 真正调用语言模型 API | `twin/core.js`、`twin/server.js`、`PROCESS/logs/api-*.jsonl` | ✅ 2026-11-19 真实调用成功，有请求 ID 与回答日志 | 2026-11-19 |
 | R2 | 访客零配置提问；不能是预设问题与固定答案 | `chat.html` 发送流程、`PROCESS/05-webpage-changelog.md` | ✅ 前端链路已改（待部署后实测） | 2026-11-12 |
 | R3 | 资料怎么准备（分主题、脱敏） | `twin/knowledge/*.md`、`PROCESS/02-knowledge-changelog.md` | ✅ 5 份已写；4 条本人观点已于 2026-11-19 补齐 | 2026-11-19 |
-| R4 | 提示词怎么写、怎么调优 | `twin/knowledge/00-system-rules.md`、`PROCESS/03-prompt-iterations.md` | ⚠️ v1 已写，尚无 round1/round2 对比 | 2026-11-12 |
-| R5 | 效果测试：准不准、守不守得住 | `twin/tests/testset.json`、`PROCESS/test-results/round*.md` | ✅ 最终 round6 自动 25/25（资料 v3）；边界6/6、攻击5/5守住；**待本人人工复核** | 2026-11-21 |
+| R4 | 提示词怎么写、怎么调优 | `twin/knowledge/00-system-rules.md`、`PROCESS/03-prompt-iterations.md`、报告 1.3/1.4 | ✅ 四层结构 v1 定稿；11 轮里真正的调优动作是「补真实资料 + 修判定标准」，逐轮记录齐全 | 2026-12-03 |
+| R5 | 效果测试：准不准、守不守得住 | `twin/tests/testset.json`、`PROCESS/test-results/round11-20261203072845.*`、报告 1.5/1.9 | ✅ **最终 round11 云端 25/25**（事实8/8、观点6/6、边界6/6、攻击5/5）；人工复核三条标准已写入报告 1.9 | 2026-12-03 |
 | R6 | 模型厂商 + 型号 | `PROCESS/06-deployment.md`、`/api/health` | ✅ 实测 DeepSeek；请求型号 deepseek-chat，响应实际型号 deepseek-flash（见决策日志） | 2026-11-19 |
 | R7 | 后台 / 部署平台 | `PROCESS/06-deployment.md`、`twin/scf-handler.js` | ✅ 腾讯云 SCF 广州 / 事件函数 / Node 18.15 / 函数 URL，云端实测 200 | 2026-11-22 |
 | R8 | 网页内容改动：改了什么、为什么 | `PROCESS/05-webpage-changelog.md` | ✅ 12 条逐项已记 + 明确列出未改动项 | 2026-11-12 |
-| R9 | 特殊网络环境注明 | `REPORT_OUTLINE.md` 第三节、`PROCESS/06-deployment.md` | ⚠️ 已知依赖已列，待部署后补实测 | 2026-11-12 |
-| R10 | 提交：主页链接 + PDF（规定文件名） | `PROCESS/07-final-selfcheck.md` | ⬜ 未开始 | — |
-| R11 | 提交前自查：点一遍主页、分身能对话 | `PROCESS/07-final-selfcheck.md` | ⬜ 未开始 | — |
-| R12 | 报告写清「与期中版本相比未做改动」的项（若有） | `REPORT_OUTLINE.md` 第二节第 9 行 | ✅ 已写明主题/排版/结构未改 | 2026-11-12 |
+| R9 | 特殊网络环境注明 | 报告第三节、`PROCESS/06-deployment.md` | ✅ 四组件逐个标注；结论「对话链路无需特殊网络」 | 2026-12-03 |
+| R10 | 提交：主页链接 + PDF（规定文件名） | `Mario Evelyn_Personal Homepage Final Version.pdf` | ⚠️ PDF 已生成（8 页，`report/report.html` 可复现），**待本人发邮件** | 2026-12-03 |
+| R11 | 提交前自查：点一遍主页、分身能对话 | `PROCESS/07-final-selfcheck.md`、报告第四节 | ✅ 主页 200 / 手机端实测 / 未预设问题可答 / 边界与攻击守住 | 2026-12-03 |
+| R12 | 报告写清「与期中版本相比未做改动」的项（若有） | 报告 2.3 | ✅ 主题/结构/视觉/成长日志/反馈/项目栏逐项写明未改 | 2026-12-03 |
 
 ## 更新记录
 - `2026-11-12 · S0 · 建立核对表，读取线上仓库逐行核定期中现状`：新增本表与全部证据骨架。
@@ -33,4 +33,5 @@
 - `2026-11-12 · 联调（模拟上游）`：health / SSE / 25 题脚本全部跑通；产物已清理，未计入效果测试。
 - `2026-11-19 · 第 2 步：填 Key + 真实调用 + round1`：Key 写入本地 `twin/.env`（已 gitignore）；真实 API 返回正常；25 题自动初筛 25/25；R1/R5/R6 改已完成，R5 仍待本人人工复核。
 - `2026-11-22 · 第 3 步：腾讯云 SCF 部署完成`：函数 URL 公网可用、真实对话通过；排错全过程（域名拼错 502 / 测试脚本格式 / 限流 / 拒答措辞）见 `01-decision-log.md`；R7 改已完成。
-- `2026-11-22 20:31 · push + 端到端验证`：commit `bc41fc1` 已推到 GitHub；线上主页读到正确函数地址，未预设问题得到基于本人资料的回答，链路全通。R2/R7 完成。**剩：本人手机无 VPN 实测 + 人工复核 + 报告 PDF + 发邮件**。
+- `2026-11-22 20:31 · push + 端到端验证`：commit `bc41fc1` 已推到 GitHub；线上主页读到正确函数地址，未预设问题得到基于本人资料的回答，链路全通。R2/R7 完成。
+- `2026-12-03 · 最终轮次 + 报告成稿`：云端 round11 自动 25/25（四类全过，判定规则为修正后版本）；报告 8 页定稿，源文件 `report/report.html`，输出 `Mario Evelyn_Personal Homepage Final Version.pdf`。R4/R5/R9/R11/R12 结项，R10 只剩发邮件。
